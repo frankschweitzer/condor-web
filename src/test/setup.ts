@@ -5,3 +5,6 @@ import { afterEach } from 'vitest'
 afterEach(() => {
   cleanup()
 })
+
+// jsdom doesn't implement scrollTo; the router's scroll restoration calls it.
+window.scrollTo = () => undefined

@@ -54,6 +54,14 @@ const { data, error } = await api.GET('/clubs/me/bookings', { params: { query: {
 
 Notes from BE-25: the spec has no `servers` entry (the client sets `baseUrl`), and `POST /bookings` returns the plain booking row without nested club / caddie / golfer.
 
+## App structure
+
+- **Auth:** `src/auth/`. `AuthProvider` follows Firebase's session (`onAuthStateChanged`; the session survives a refresh) and exposes `useAuth()` → `{ state, signIn, signOut }`. Any query or mutation failing with a 401 (or a Firebase token-refresh error) signs out and shows "Your session expired" on sign-in.
+- **Routes:** code-based, one file per section in `src/routes/`, assembled in `src/router.ts`. `appRoute` (`src/routes/app.ts`) is the pathless signed-in layout: its `beforeLoad` sends signed-out users to `/sign-in?redirect=…`, and `AppLayout` checks `GET /me` has a club profile (otherwise "This account isn't a club admin") before rendering the top bar.
+- **Adding a section page** (WEB-2 Roster, WEB-5 Activity, WEB-6 Members): build it under `src/pages/<section>/`. The route (`src/routes/<section>.ts`) and nav entry (`src/components/shell/nav-items.ts`) already exist for those three. A new section needs both, plus one line in `src/router.ts`.
+- **Data:** `unwrap(api.GET(...), 'GET /x')` from `src/api/errors.ts` returns `data` or throws `ApiError` (`status`, API `code`). Session hooks `useMe()` / `useMyClub()` are in `src/api/session.ts`.
+- **Shared UI:** `LoadingState`, `EmptyState`, `ErrorState` (`src/components/states.tsx`), `PageHeader`. Theme tokens from the Figma Design System page are in `src/index.css` (`bg-brand`, `text-gold`, `font-serif` = Cormorant Garamond, `font-sans` = DM Sans).
+
 ## Hosting and `/api`
 
 `firebase.json`: SPA fallback (`**` → `/index.html`) and `/api/**` → Cloud Run `condor-api` (us-central1). Hosting forwards the path unchanged; condor-api strips the `/api` prefix (`src/middleware/api-prefix.ts` there), so the browser stays same-origin and the API needs no CORS. Hashed assets are cached for a year, `index.html` is `no-cache`.
