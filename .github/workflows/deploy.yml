@@ -1,0 +1,104 @@
+# Deploy condor-web to Firebase Hosting (dev) after CI passes on main.
+#
+# Trigger: the "CI" workflow finished successfully for a push to main in this
+# repository. PR runs, forks and failed or cancelled CI never deploy. The
+# commit deployed is the one CI tested (workflow_run.head_sha).
+#
+# Auth: Workload Identity Federation as the web deployer service account
+# (condor-api infra/envs/dev/iam.tf). No service-account keys. Only the deploy
+# job gets id-token: write.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  dev:
+    name: Deploy dev
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: dev
+      url: https://condor-dev-0fa3.web.app
+    # One deploy at a time; a newer merge waiting here replaces an older one
+    # that hasn't started.
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # WIF token for google-github-actions/auth
+    env:
+      PROJECT: condor-dev-0fa3
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      SITE_URL: https://condor-dev-0fa3.web.app
+    steps:
+      - name: Check configuration
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          DEPLOYER_SA: ${{ vars.GCP_DEPLOYER_SA }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+        run: |
+          missing=0
+          for v in WIF_PROVIDER DEPLOYER_SA VITE_FIREBASE_API_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::$v is empty (repo variables, see README)"; missing=1; fi
+          done
+          exit "$missing"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+
+      # Writes a short-lived external-account credential config (no key) and
+      # sets GOOGLE_APPLICATION_CREDENTIALS, which firebase-tools reads.
+      # Runs after the build so the file never lands in dist/.
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - name: Deploy to Firebase Hosting
+        run: >-
+          npx --yes firebase-tools@15.38.1 deploy --only hosting
+          --project "$PROJECT" --non-interactive
+          --message "condor-web ${SHA}"
+
+      # Checks the SPA and the /api rewrite end to end.
+      - name: Smoke check
+        run: |
+          for i in 1 2 3 4 5 6; do
+            page="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/roster" || true)"
+            api="$(curl -s -o /tmp/health.json -w '%{http_code}' --max-time 20 "$SITE_URL/api/healthz" || true)"
+            if [ "$page" = "200" ] && [ "$api" = "200" ]; then
+              echo "GET $SITE_URL/roster -> 200 (SPA fallback); GET $SITE_URL/api/healthz -> 200 $(cat /tmp/health.json)"
+              echo "### Deployed \`$SHA\` to dev: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "attempt $i: page $page, api $api"
+            sleep 10
+          done
+          echo "::error::smoke check failed (page $page, api $api)"
+          exit 1
