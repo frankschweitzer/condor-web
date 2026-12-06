@@ -20,7 +20,7 @@ export function TopBar({
           <CondorLogo />
         </Link>
 
-        <nav aria-label="Sections" className="flex items-center gap-6">
+        <nav aria-label="Sections" className="flex shrink-0 items-center gap-6">
           {navItems.map((item) => (
             <Link
               key={item.to}
@@ -38,12 +38,15 @@ export function TopBar({
         </nav>
 
         <div className="ml-auto flex min-w-0 items-center gap-6 text-sm">
-          <div className="flex min-w-0 flex-col items-end leading-tight">
-            <span className="truncate" data-testid="club-name">
+          <div className="flex min-w-0 flex-col items-end overflow-hidden leading-tight">
+            <span className="max-w-full truncate" data-testid="club-name">
               {clubName ?? <span className="text-brand-foreground/60">…</span>}
             </span>
             {email && (
-              <span className="truncate text-xs text-brand-foreground/65" data-testid="user-email">
+              <span
+                className="max-w-full truncate text-xs text-brand-foreground/65"
+                data-testid="user-email"
+              >
                 {email}
               </span>
             )}
