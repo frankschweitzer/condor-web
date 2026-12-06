@@ -1,13 +1,5 @@
 import type { Affiliation } from './affiliations'
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('')
-}
+import { initials } from './caddie-profile'
 
 /** Avatar (photo or initials) plus name, with a note when the caddie's own account isn't active. */
 export function CaddieName({ affiliation }: { affiliation: Affiliation }) {

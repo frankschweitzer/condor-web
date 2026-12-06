@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/page-header'
 import { ErrorState, LoadingState } from '@/components/states'
 import { ApplicationsTable } from './applications-table'
 import { useAffiliations, useUpdateAffiliation, type Affiliation } from './affiliations'
+import { CaddieProfilePanel } from './caddie-profile-panel'
 import { RosterTable } from './roster-table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui'
 
@@ -16,9 +17,22 @@ function plural(n: number, one: string, many: string) {
  * WEB-2: the club's caddies. Roster = approved affiliations, Applications =
  * pending ones. Approve / decline / remove all PATCH the affiliation and then
  * refetch both lists.
+ *
+ * WEB-3: clicking a roster row opens the caddie's profile panel. The route keeps
+ * the open caddie in the URL (`?caddie=`); without `onCaddieChange` the page
+ * keeps it in local state.
  */
-export function RosterPage() {
+export function RosterPage({
+  caddieId: controlledCaddieId,
+  onCaddieChange,
+}: {
+  caddieId?: string | null
+  onCaddieChange?: (caddieId: string | null) => void
+} = {}) {
   const [tab, setTab] = useState<Tab>('roster')
+  const [localCaddieId, setLocalCaddieId] = useState<string | null>(null)
+  const caddieId = onCaddieChange ? (controlledCaddieId ?? null) : localCaddieId
+  const setCaddieId = onCaddieChange ?? setLocalCaddieId
   const approved = useAffiliations('approved')
   const pending = useAffiliations('pending')
   const update = useUpdateAffiliation()
@@ -27,6 +41,10 @@ export function RosterPage() {
   const act = (a: Affiliation, status: 'approved' | 'removed') => {
     update.mutate({ id: a.id, status })
   }
+
+  const openAffiliation = caddieId
+    ? [...(approved.data ?? []), ...(pending.data ?? [])].find((a) => a.caddieId === caddieId)
+    : undefined
 
   return (
     <>
@@ -84,8 +102,9 @@ export function RosterPage() {
               onRemove={(a) => {
                 act(a, 'removed')
               }}
-              // WEB-3: pass onSelect here to open the caddie profile panel on row
-              // click (e.g. navigate to a /roster/$caddieId child route).
+              onSelect={(a) => {
+                setCaddieId(a.caddieId)
+              }}
             />
           )}
         </TabsContent>
@@ -113,6 +132,25 @@ export function RosterPage() {
           )}
         </TabsContent>
       </Tabs>
+
+      <CaddieProfilePanel
+        caddieId={caddieId}
+        affiliation={openAffiliation}
+        removing={busyId !== undefined && busyId === openAffiliation?.id}
+        onClose={() => {
+          setCaddieId(null)
+        }}
+        onRemove={(a) => {
+          update.mutate(
+            { id: a.id, status: 'removed' },
+            {
+              onSuccess: () => {
+                setCaddieId(null)
+              },
+            },
+          )
+        }}
+      />
     </>
   )
 }
