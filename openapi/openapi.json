@@ -273,6 +273,28 @@
               "suspended"
             ]
           },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "YYYY-MM-DD"
+          },
+          "handicap": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Handicap index, -10.0 (a +10) to 54.0"
+          },
+          "trainedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the caddie was trained. Set only by Condor operators"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -280,6 +302,13 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Whole years, computed from the birth date today; null without one"
           }
         },
         "required": [
@@ -292,8 +321,12 @@
           "ratingAvg",
           "ratingCount",
           "status",
+          "birthDate",
+          "handicap",
+          "trainedAt",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "age"
         ]
       },
       "Club": {
@@ -711,12 +744,36 @@
                   "string",
                   "null"
                 ]
+              },
+              "age": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Whole years, computed from the birth date today; null without one"
+              },
+              "handicap": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Handicap index, -10.0 (a +10) to 54.0"
+              },
+              "trainedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Where the caddie was trained. Set only by Condor operators"
               }
             },
             "required": [
               "id",
               "name",
-              "photoUrl"
+              "photoUrl",
+              "age",
+              "handicap",
+              "trainedAt"
             ]
           },
           "golfer": {
@@ -798,6 +855,27 @@
             "type": "integer",
             "minimum": -2147483648,
             "maximum": 2147483647
+          },
+          "age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Whole years, computed from the birth date today; null without one"
+          },
+          "handicap": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Handicap index, -10.0 (a +10) to 54.0"
+          },
+          "trainedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the caddie was trained. Set only by Condor operators"
           }
         },
         "required": [
@@ -807,7 +885,10 @@
           "bio",
           "yearsExperience",
           "ratingAvg",
-          "ratingCount"
+          "ratingCount",
+          "age",
+          "handicap",
+          "trainedAt"
         ]
       },
       "CaddieReviewPage": {
@@ -1120,6 +1201,55 @@
           "timezone",
           "startAt",
           "endAt"
+        ]
+      },
+      "ClubSummaryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClubSummary"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "page"
+        ]
+      },
+      "ClubSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "zipcode": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "zipcode",
+          "logoUrl"
         ]
       },
       "PublicClub": {
@@ -1442,6 +1572,35 @@
                   "inactive",
                   "suspended"
                 ]
+              },
+              "birthDate": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "YYYY-MM-DD. Shown to the club while the caddie is pending or approved; null once removed"
+              },
+              "age": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Whole years, computed from the birth date today; null without one"
+              },
+              "handicap": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Handicap index, -10.0 (a +10) to 54.0"
+              },
+              "trainedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Where the caddie was trained. Set only by Condor operators"
               }
             },
             "required": [
@@ -1452,7 +1611,11 @@
               "yearsExperience",
               "ratingAvg",
               "ratingCount",
-              "status"
+              "status",
+              "birthDate",
+              "age",
+              "handicap",
+              "trainedAt"
             ]
           }
         },
@@ -1530,6 +1693,27 @@
           "ratingCount": {
             "type": "integer"
           },
+          "age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Whole years, computed from the birth date today; null without one"
+          },
+          "handicap": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Handicap index, -10.0 (a +10) to 54.0"
+          },
+          "trainedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the caddie was trained. Set only by Condor operators"
+          },
           "loopsAtClub": {
             "type": "integer"
           },
@@ -1556,6 +1740,9 @@
           "level",
           "ratingAvg",
           "ratingCount",
+          "age",
+          "handicap",
+          "trainedAt",
           "loopsAtClub",
           "suggestedRateCents",
           "favorite",
@@ -2596,6 +2783,21 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 80
+                  },
+                  "birthDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  },
+                  "handicap": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": -10,
+                    "maximum": 54
                   }
                 },
                 "required": [
@@ -2688,6 +2890,21 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 80
+                  },
+                  "birthDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  },
+                  "handicap": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": -10,
+                    "maximum": 54
                   }
                 },
                 "additionalProperties": false
@@ -3644,6 +3861,87 @@
           },
           "403": {
             "description": "The caller lacks the role or relationship this needs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clubs": {
+      "get": {
+        "tags": [
+          "Clubs"
+        ],
+        "summary": "Search clubs by name or address",
+        "description": "Any signed-in user. Case-insensitive substring match on the club name or address (which holds the city and state), ordered by name.",
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 0
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "Case-insensitive match on the club name or address (city, state); omit to list all"
+            },
+            "required": false,
+            "description": "Case-insensitive match on the club name or address (city, state); omit to list all",
+            "name": "query",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of clubs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubSummaryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request (`validation_failed` lists each bad field in `details`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, invalid or expired bearer token",
             "content": {
               "application/json": {
                 "schema": {
@@ -5776,6 +6074,108 @@
           },
           "409": {
             "description": "Conflicts with the current state (see `code`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/caddies/{id}": {
+      "patch": {
+        "tags": [
+          "Internal"
+        ],
+        "summary": "Operator: set or clear (null) where a caddie was trained",
+        "description": "Needs a Firebase ID token with the custom claim `role: operator`. Part of Condor’s caddie verification; caddies and clubs cannot set `trainedAt`.",
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-internal": true,
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "trainedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "trainedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The caddie’s full profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Caddie"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request (`validation_failed` lists each bad field in `details`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, invalid or expired bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the role or relationship this needs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
             "content": {
               "application/json": {
                 "schema": {
