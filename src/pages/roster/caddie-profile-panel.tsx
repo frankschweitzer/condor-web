@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { ErrorState, LoadingState, Spinner } from '@/components/states'
+import { cn } from '@/lib/utils'
 import type { Affiliation } from './affiliations'
 import {
   initials,
@@ -10,7 +11,7 @@ import {
   type CaddieReview,
   type PublicCaddie,
 } from './caddie-profile'
-import { formatRate, formatYears } from './sort'
+import { formatBirthDate, formatHandicap, formatRate, formatYears } from './sort'
 import { ConfirmDialog } from './ui'
 
 /**
@@ -147,6 +148,18 @@ function PanelBody({
           </Section>
         )}
 
+        <Section title="Details">
+          <dl className="grid grid-cols-2 gap-3">
+            <Fact label="Birth date">
+              {formatBirthDate(affiliation?.caddie.birthDate ?? null, caddie.age)}
+            </Fact>
+            <Fact label="Handicap">{formatHandicap(caddie.handicap)}</Fact>
+            <Fact label="Trained at" className="col-span-2">
+              {caddie.trainedAt ?? '—'}
+            </Fact>
+          </dl>
+        </Section>
+
         <Section title="Bio">
           {caddie.bio ? (
             <p className="text-sm whitespace-pre-line">{caddie.bio}</p>
@@ -197,9 +210,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({
+  label,
+  className,
+  children,
+}: {
+  label: string
+  className?: string
+  children: ReactNode
+}) {
   return (
-    <div className="rounded-2xl border border-border bg-card px-4 py-3">
+    <div className={cn('rounded-2xl border border-border bg-card px-4 py-3', className)}>
       <dt className="text-xs tracking-wide text-muted-foreground uppercase">{label}</dt>
       <dd className="mt-1 font-medium">{children}</dd>
     </div>

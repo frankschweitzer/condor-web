@@ -93,7 +93,14 @@ function booking(overrides: Partial<Booking> & { day: string; time?: string }): 
     createdAt: teeTime,
     updatedAt: teeTime,
     club: { id: clubRow().id, name: 'Pine Valley', timezone: 'America/New_York', logoUrl: null },
-    caddie: { id: 'c1', name: 'Sam Caddie', photoUrl: null },
+    caddie: {
+      id: 'c1',
+      name: 'Sam Caddie',
+      photoUrl: null,
+      age: null,
+      handicap: null,
+      trainedAt: null,
+    },
     golfer: { id: 'g1', name: 'Grace Golfer', photoUrl: null },
     ...rest,
   }
@@ -118,6 +125,10 @@ function affiliation(caddieId: string, name: string): Affiliation {
       yearsExperience: 2,
       ratingAvg: 4.5,
       ratingCount: 2,
+      birthDate: null,
+      age: null,
+      handicap: null,
+      trainedAt: null,
       status: 'active',
     },
   }
@@ -255,7 +266,7 @@ describe('Activity page', () => {
           ...b,
           status: 'requested',
           caddieId: 'c2',
-          caddie: { id: 'c2', name: 'Alex Looper', photoUrl: null },
+          caddie: { ...b.caddie, id: 'c2', name: 'Alex Looper' },
         },
       },
     }
@@ -271,7 +282,7 @@ describe('Activity page', () => {
     const before = GET.mock.calls.length
     bookingsByDay = {
       [TODAY]: [
-        { ...b, status: 'requested', caddie: { id: 'c2', name: 'Alex Looper', photoUrl: null } },
+        { ...b, status: 'requested', caddie: { ...b.caddie, id: 'c2', name: 'Alex Looper' } },
       ],
     }
     await user.selectOptions(select, 'c2')

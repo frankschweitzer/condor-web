@@ -61,6 +61,8 @@ function affiliation(
     rounds?: number
     rateCents?: number | null
     years?: number
+    age?: number | null
+    handicap?: number | null
     createdAt?: string
   } = {},
 ): Affiliation {
@@ -85,6 +87,10 @@ function affiliation(
       ratingAvg,
       ratingCount,
       status: 'active',
+      birthDate: null,
+      age: overrides.age ?? null,
+      handicap: overrides.handicap ?? null,
+      trainedAt: null,
     },
   }
 }
@@ -111,12 +117,15 @@ beforeEach(() => {
   PATCH.mockClear()
   store = [
     affiliation('Ben Hogan', 'approved', {
+      age: 52,
+      handicap: -2.1,
       rating: [4.8, 12],
       rounds: 30,
       rateCents: 12000,
       years: 10,
     }),
     affiliation('Annika Sorenstam', 'approved', {
+      handicap: 8.4,
       rating: [4.2, 5],
       rounds: 50,
       rateCents: null,
@@ -140,8 +149,12 @@ describe('RosterPage', () => {
     expect(within(ben).getByText('30')).toBeInTheDocument()
     expect(within(ben).getByText('$120')).toBeInTheDocument()
     expect(within(ben).getByText('10 yrs')).toBeInTheDocument()
-    // No rate set.
-    expect(within(screen.getByRole('row', { name: /Annika/ })).getByText('—')).toBeInTheDocument()
+    expect(within(ben).getByText('52')).toBeInTheDocument()
+    expect(within(ben).getByText('+2.1')).toBeInTheDocument() // a plus handicap
+    const annika = screen.getByRole('row', { name: /Annika/ })
+    expect(within(annika).getByText('8.4')).toBeInTheDocument()
+    // No rate and no age: a dash each.
+    expect(within(annika).getAllByText('—')).toHaveLength(2)
 
     expect(screen.queryByText('Dot Removed')).not.toBeInTheDocument()
     expect(GET).toHaveBeenCalledWith('/clubs/me/affiliations', {
@@ -171,6 +184,17 @@ describe('RosterPage', () => {
     expect(names()).toEqual(['Ben Hogan', 'Annika Sorenstam']) // no rate goes last
     await sortBy('Experience')
     expect(names()).toEqual(['Ben Hogan', 'Annika Sorenstam'])
+    await sortBy('Age')
+    expect(names()).toEqual(['Ben Hogan', 'Annika Sorenstam']) // no age goes last
+    // Handicap starts low-to-high: +2.1 plays better than 8.4.
+    await sortBy('Handicap')
+    expect(names()).toEqual(['Ben Hogan', 'Annika Sorenstam'])
+    expect(screen.getByRole('columnheader', { name: /Handicap/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    )
+    await sortBy('Handicap')
+    expect(names()).toEqual(['Annika Sorenstam', 'Ben Hogan'])
     await sortBy('Name')
     expect(names()).toEqual(['Annika Sorenstam', 'Ben Hogan'])
     await sortBy('Name')

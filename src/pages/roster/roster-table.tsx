@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils'
 import type { Affiliation } from './affiliations'
 import { CaddieName } from './caddie-name'
 import {
+  formatAge,
+  formatHandicap,
   formatRate,
   formatRating,
   formatYears,
@@ -55,6 +57,8 @@ export function RosterTable({
             <SortableHead label="Rounds" sortKey="rounds" {...head} />
             <SortableHead label="Rate" sortKey="rate" {...head} />
             <SortableHead label="Experience" sortKey="experience" {...head} />
+            <SortableHead label="Age" sortKey="age" {...head} />
+            <SortableHead label="Handicap" sortKey="handicap" {...head} />
             <TableHead>
               <span className="sr-only">Actions</span>
             </TableHead>
@@ -80,6 +84,8 @@ export function RosterTable({
               <TableCell>{a.loopsCompleted}</TableCell>
               <TableCell>{formatRate(a.suggestedRateCents)}</TableCell>
               <TableCell>{formatYears(a.caddie.yearsExperience)}</TableCell>
+              <TableCell>{formatAge(a.caddie.age)}</TableCell>
+              <TableCell>{formatHandicap(a.caddie.handicap)}</TableCell>
               <TableCell className="text-right">
                 <Button
                   variant="outline"

@@ -90,6 +90,9 @@ function caddie(id: string, name: string, overrides: Partial<PublicCaddie> = {})
     yearsExperience: 3,
     ratingAvg: 0,
     ratingCount: 0,
+    age: null,
+    handicap: null,
+    trainedAt: null,
     ...overrides,
   }
 }
@@ -105,7 +108,7 @@ function row(c: PublicCaddie, overrides: Partial<Affiliation> = {}): Affiliation
     loopsCompleted: 30,
     createdAt: '2026-11-01T12:00:00.000Z',
     updatedAt: '2026-11-01T12:00:00.000Z',
-    caddie: { ...c, status: 'active' },
+    caddie: { ...c, status: 'active', birthDate: null },
     ...overrides,
   }
 }
@@ -145,10 +148,16 @@ beforeEach(() => {
     yearsExperience: 10,
     ratingAvg: 4.5,
     ratingCount: 2,
+    age: 36,
+    handicap: 4.2,
+    trainedAt: 'Bandon Dunes caddie program',
   })
   const annika = caddie('c-annika', 'Annika Sorenstam')
   caddies = { [ben.id]: ben, [annika.id]: annika }
-  rows = [row(ben, { level: 'A' }), row(annika, { suggestedRateCents: null, loopsCompleted: 0 })]
+  rows = [
+    row(ben, { level: 'A', caddie: { ...ben, status: 'active', birthDate: '1990-03-04' } }),
+    row(annika, { suggestedRateCents: null, loopsCompleted: 0 }),
+  ]
   reviews = {
     [ben.id]: [
       review(1, { rating: 5, comment: 'Read every putt.' }),
@@ -174,6 +183,11 @@ describe('CaddieProfilePanel', () => {
     expect(p.getByText('Rate').nextSibling).toHaveTextContent('$120')
     expect(p.getByText('Status').nextSibling).toHaveTextContent('approved')
 
+    // Read-only caddie details: birth date from the roster row, the rest from the profile.
+    expect(p.getByText('Birth date').nextSibling).toHaveTextContent('Mar 4, 1990 (36)')
+    expect(p.getByText('Handicap').nextSibling).toHaveTextContent('4.2')
+    expect(p.getByText('Trained at').nextSibling).toHaveTextContent('Bandon Dunes caddie program')
+
     expect(await p.findByText('Read every putt.')).toBeInTheDocument()
     expect(p.getByText('Golfer 2')).toBeInTheDocument()
     expect(p.getByLabelText('4 out of 5 stars')).toBeInTheDocument()
@@ -189,6 +203,9 @@ describe('CaddieProfilePanel', () => {
     expect(p.getByText('No ratings yet')).toBeInTheDocument()
     expect(p.queryByText('Level')).not.toBeInTheDocument()
     expect(p.getByText('Rate').nextSibling).toHaveTextContent('—')
+    expect(p.getByText('Birth date').nextSibling).toHaveTextContent('—')
+    expect(p.getByText('Handicap').nextSibling).toHaveTextContent('—')
+    expect(p.getByText('Trained at').nextSibling).toHaveTextContent('—')
   })
 
   it('pages through reviews with "Show more"', async () => {
