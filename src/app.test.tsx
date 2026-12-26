@@ -192,7 +192,7 @@ describe('signed in as a club', () => {
     expect(GET).toHaveBeenCalledWith('/clubs/me')
   })
 
-  it('navigates between Roster, Members and Activity; Events is hidden', async () => {
+  it('navigates between Roster, Members, Activity and Settings; Events is hidden', async () => {
     const { router } = renderApp('/roster')
     const user = userEvent.setup()
     const nav = await screen.findByRole('navigation', { name: 'Sections' })
@@ -201,7 +201,7 @@ describe('signed in as a club', () => {
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['Roster', 'Members', 'Activity'])
+    ).toEqual(['Roster', 'Members', 'Activity', 'Settings'])
     expect(within(nav).getByRole('link', { name: 'Roster' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -218,6 +218,10 @@ describe('signed in as a club', () => {
     await user.click(within(nav).getByRole('link', { name: 'Activity' }))
     expect(await screen.findByRole('heading', { name: 'Activity' })).toBeInTheDocument()
     expect(pathname(router)).toBe('/activity')
+
+    await user.click(within(nav).getByRole('link', { name: 'Settings' }))
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(pathname(router)).toBe('/settings')
   })
 
   it('keeps the session on a fresh load of a deep link (refresh)', async () => {

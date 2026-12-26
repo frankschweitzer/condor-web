@@ -6,4 +6,5 @@ export const navItems = [
   { to: '/roster', label: 'Roster' },
   { to: '/members', label: 'Members' },
   { to: '/activity', label: 'Activity' },
+  { to: '/settings', label: 'Settings' },
 ] as const
