@@ -4,6 +4,7 @@ import { appRoute, indexRoute } from '@/routes/app'
 import { membersRoute } from '@/routes/members'
 import { rootRoute } from '@/routes/root'
 import { rosterRoute } from '@/routes/roster'
+import { settingsRoute } from '@/routes/settings'
 import { signInRoute } from '@/routes/sign-in'
 
 /**
@@ -13,7 +14,7 @@ import { signInRoute } from '@/routes/sign-in'
  */
 const routeTree = rootRoute.addChildren([
   signInRoute,
-  appRoute.addChildren([indexRoute, rosterRoute, membersRoute, activityRoute]),
+  appRoute.addChildren([indexRoute, rosterRoute, membersRoute, activityRoute, settingsRoute]),
 ])
 
 export function createAppRouter(options: { history?: RouterHistory } = {}) {
